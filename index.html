@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Pacientes – UPA Pernambuco</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #7b2cbf, #9d4edd);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px 35px;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+      width: 450px;
+      text-align: left;
+    }
+
+    h2 {
+      text-align: center;
+      color: #4b0082;
+      margin-bottom: 20px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #6a0dad;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #4b0082;
+    }
+
+    .oculto {
+      display: none;
+    }
+
+    .resultado {
+      background-color: #f9f9f9;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    a {
+      color: #6a0dad;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="menuPrincipal">
+    <h2>Bem-vindo ao Sistema UPA Pernambuco</h2>
+    <button onclick="abrirTela('cadastro')">Cadastrar Paciente</button>
+    <button onclick="abrirTela('login')">Fazer Login</button>
+    <button onclick="abrirTela('especialidades')">Procurar Especialidade</button>
+  </div>
+
+  <!-- CADASTRO -->
+  <div class="container oculto" id="telaCadastro">
+    <h2>Cadastro de Paciente</h2>
+    <form id="formCadastro">
+      <input type="text" id="nome" placeholder="Nome completo" required>
+      <input type="email" id="email" placeholder="E-mail" required>
+      <input type="password" id="senha" placeholder="Senha" required>
+
+      <label for="tipoDiabete">Tipo de Diabetes:</label>
+      <select id="tipoDiabete" required>
+        <option value="">Selecione</option>
+        <option>Pré-Diabetes</option>
+        <option>Diabetes Tipo 1</option>
+        <option>Diabetes Tipo 2</option>
+        <option>Diabetes Gestacional</option>
+      </select>
+
+      <label for="upa">Escolha a UPA:</label>
+      <select id="upa" required>
+        <option value="">Selecione a UPA</option>
+        <option>UPA Caxangá – Recife</option>
+        <option>UPA Ibura – Recife</option>
+        <option>UPA Torrões – Recife</option>
+        <option>UPA Olinda</option>
+        <option>UPA Paulista</option>
+        <option>UPA Caruaru</option>
+        <option>UPA Jaboatão</option>
+        <option>UPA Camaragibe</option>
+        <option>UPA Igarassu</option>
+        <option>UPA Cabo de Santo Agostinho</option>
+      </select>
+
+      <button type="submit">Cadastrar</button>
+      <button type="button" onclick="voltarMenu()">Voltar</button>
+    </form>
+    <div id="mensagemCadastro"></div>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="container oculto" id="telaLogin">
+    <h2>Login do Paciente</h2>
+    <form id="formLogin">
+      <input type="email" id="loginEmail" placeholder="E-mail" required>
+      <input type="password" id="loginSenha" placeholder="Senha" required>
+      <button type="submit">Entrar</button>
+      <button type="button" onclick="voltarMenu()">Voltar</button>
+    </form>
+    <p style="text-align:center;"><a href="#" onclick="abrirTela('recuperarSenha')">Esqueci minha senha</a></p>
+    <div id="mensagemLogin"></div>
+  </div>
+
+  <!-- RECUPERAR SENHA -->
+  <div class="container oculto" id="telaRecuperarSenha">
+    <h2>Recuperar Senha</h2>
+    <form id="formRecuperarSenha">
+      <input type="email" id="recuperarEmail" placeholder="Digite seu e-mail" required>
+      <button type="submit">Enviar link de redefinição</button>
+      <button type="button" onclick="voltarMenu()">Voltar</button>
+    </form>
+    <div id="mensagemRecuperar"></div>
+  </div>
+
+  <!-- ESPECIALIDADES -->
+  <div class="container oculto" id="telaEspecialidades">
+    <h2>Procurar Médico Especialista</h2>
+    <select id="tipoBusca">
+      <option value="">Selecione o tipo de diabetes</option>
+      <option value="pré">Pré-Diabetes</option>
+      <option value="tipo1">Diabetes Tipo 1</option>
+      <option value="tipo2">Diabetes Tipo 2</option>
+      <option value="gestacional">Diabetes Gestacional</option>
+    </select>
+    <button onclick="buscarMedico()">Procurar</button>
+    <button onclick="voltarMenu()">Voltar</button>
+    <div id="resultadoBusca" class="resultado"></div>
+  </div>
+
+  <script>
+    const telas = {
+      menu: document.getElementById("menuPrincipal"),
+      cadastro: document.getElementById("telaCadastro"),
+      login: document.getElementById("telaLogin"),
+      especialidades: document.getElementById("telaEspecialidades"),
+      recuperarSenha: document.getElementById("telaRecuperarSenha"),
+    };
+
+    function abrirTela(nome) {
+      for (let t in telas) telas[t].classList.add("oculto");
+      telas[nome].classList.remove("oculto");
+    }
+
+    function voltarMenu() {
+      abrirTela("menu");
+    }
+
+    // CADASTRO
+    document.getElementById("formCadastro").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("nome").value;
+      const email = document.getElementById("email").value;
+      const senha = document.getElementById("senha").value;
+      const tipo = document.getElementById("tipoDiabete").value;
+      const upa = document.getElementById("upa").value;
+
+      if (!nome || !email || !senha || !tipo || !upa) {
+        document.getElementById("mensagemCadastro").innerHTML = "<p style='color:red'>Preencha todos os campos!</p>";
+        return;
+      }
+
+      const paciente = { nome, email, senha, tipo, upa };
+      localStorage.setItem("paciente", JSON.stringify(paciente));
+
+      document.getElementById("mensagemCadastro").innerHTML = "<p style='color:green'>Cadastro realizado com sucesso!</p>";
+      setTimeout(() => abrirTela("login"), 1500);
+    });
+
+    // LOGIN
+    document.getElementById("formLogin").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value;
+      const senha = document.getElementById("loginSenha").value;
+
+      const paciente = JSON.parse(localStorage.getItem("paciente"));
+
+      if (paciente && paciente.email === email && paciente.senha === senha) {
+        document.getElementById("mensagemLogin").innerHTML = "<p style='color:green'>Login bem-sucedido!</p>";
+        setTimeout(() => abrirTela("especialidades"), 1000);
+      } else {
+        document.getElementById("mensagemLogin").innerHTML = "<p style='color:red'>E-mail ou senha incorretos!</p>";
+      }
+    });
+
+    // BUSCAR MÉDICO
+    function buscarMedico() {
+      const tipo = document.getElementById("tipoBusca").value;
+      const resultado = document.getElementById("resultadoBusca");
+
+      let texto = "";
+      if (tipo === "pré") texto = "• Dra. Fernanda Melo – UPA Caxangá<br>• Dr. Tiago Ramos – UPA Olinda";
+      if (tipo === "tipo1") texto = "• Dra. Ana Souza – UPA Ibura<br>• Dr. Paulo Lima – UPA Nova Descoberta";
+      if (tipo === "tipo2") texto = "• Dr. João Mendes – UPA Torrões<br>• Dra. Paula Silva – UPA Santo Amaro";
+      if (tipo === "gestacional") texto = "• Dra. Camila Araújo – UPA Camaragibe<br>• Dra. Luana Costa – UPA Caruaru";
+
+      resultado.innerHTML = texto ? texto : "<p style='color:red'>Selecione o tipo de diabetes!</p>";
+    }
+  </script>
+</body>
+</html>
